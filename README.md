@@ -6,6 +6,8 @@
 [![Discord](https://img.shields.io/badge/-Discord-5865F2?style=flat&logo=Discord&logoColor=white)](https://discord.gg/ZwcVwxv5rq)
 
 
+For Go2 bipedal walking, see [reproducing SCC Run 1](scripts/go2/README.md#reproduce-scc-run-1) for the pinned dependencies, trained policy and GPU tests.
+
 ## Overview
 
 This project provides a set of reinforcement learning environments for Unitree robots, built on top of [IsaacLab](https://github.com/isaac-sim/IsaacLab).

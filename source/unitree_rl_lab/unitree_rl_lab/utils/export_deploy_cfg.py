@@ -4,6 +4,7 @@ import yaml
 
 from isaaclab.assets import Articulation
 from isaaclab.envs import ManagerBasedRLEnv
+from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import class_to_dict
 from isaaclab.utils.string import resolve_matching_names
 
@@ -11,8 +12,9 @@ from isaaclab.utils.string import resolve_matching_names
 def _to_numpy(x):
     """Convert a torch.Tensor, ProxyArray, warp.array, numpy.ndarray, or python scalar to numpy array."""
     import torch
+
     # IsaacLab 3.0 ProxyArray: has a .torch property returning a zero-copy tensor view
-    if type(x).__name__ == 'ProxyArray':
+    if type(x).__name__ == "ProxyArray":
         return x.torch.detach().cpu().numpy()
     if isinstance(x, torch.Tensor):
         return x.detach().cpu().numpy()
@@ -61,16 +63,32 @@ def format_value(x):
         return x
 
 
-def export_deploy_cfg(env: ManagerBasedRLEnv, log_dir):
+def _deploy_observation(term_cfg):
+    """Keep the controller fields and omit Isaac Lab's automatically injected defaults."""
+    if term_cfg.params.get("asset_cfg") == SceneEntityCfg("robot"):
+        # The default selector contains Python slices that YAML readers cannot decode.
+        del term_cfg.params["asset_cfg"]
+    if term_cfg.params.get("action_name") is None:
+        term_cfg.params.pop("action_name", None)
+    values = term_cfg.to_dict()
+    return {key: values[key] for key in ("params", "clip", "scale", "history_length")}
+
+
+def export_deploy_cfg(env: ManagerBasedRLEnv, log_dir, *, joint_sdk_names=None, nominal_gains=None):
+    """Export policy metadata, optionally using fixed gains instead of randomized environment zero."""
     asset: Articulation = env.scene["robot"]
-    joint_sdk_names = env.cfg.scene.robot.joint_sdk_names
+    if joint_sdk_names is None:
+        joint_sdk_names = env.cfg.scene.robot.joint_sdk_names
     joint_ids_map, _ = resolve_matching_names(asset.data.joint_names, joint_sdk_names, preserve_order=True)
 
     cfg = {}  # noqa: SIM904
     cfg["joint_ids_map"] = joint_ids_map
     cfg["step_dt"] = env.cfg.sim.dt * env.cfg.decimation
 
-    actuator_stiffness, actuator_damping = _actuator_joint_gains(asset)
+    if nominal_gains is None:
+        actuator_stiffness, actuator_damping = _actuator_joint_gains(asset)
+    else:
+        actuator_stiffness, actuator_damping = nominal_gains
     stiffness = np.zeros(len(joint_sdk_names))
     stiffness[joint_ids_map] = actuator_stiffness
     cfg["stiffness"] = stiffness.tolist()
@@ -150,11 +168,7 @@ def export_deploy_cfg(env: ManagerBasedRLEnv, log_dir):
         if term_cfg.history_length == 0:
             term_cfg.history_length = 1
 
-        # clean cfg
-        term_cfg = term_cfg.to_dict()
-        for _ in ["func", "modifiers", "noise", "flatten_history_dim"]:
-            del term_cfg[_]
-        cfg["observations"][obs_name] = term_cfg
+        cfg["observations"][obs_name] = _deploy_observation(term_cfg)
 
     # --- save config file ---
     filename = os.path.join(log_dir, "params", "deploy.yaml")

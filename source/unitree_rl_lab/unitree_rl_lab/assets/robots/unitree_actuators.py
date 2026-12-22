@@ -44,14 +44,23 @@ class UnitreeActuator(DelayedPDActuator):
     def __init__(self, cfg: UnitreeActuatorCfg, *args, **kwargs):
         super().__init__(cfg, *args, **kwargs)
 
+        # Isaac Lab moved joint parameter resolution out of ActuatorBase.
+        if hasattr(self, "_parse_joint_parameter"):
+            resolve = self._parse_joint_parameter
+        else:
+            from isaaclab.actuators import resolve_joint_parameter
+
+            def resolve(value, default):
+                return resolve_joint_parameter(value, default, self.joint_names, self._num_envs, self._device)
+
         self._joint_vel = torch.zeros_like(self.computed_effort)
-        self._effort_y1 = self._parse_joint_parameter(cfg.Y1, 1e9)
-        self._effort_y2 = self._parse_joint_parameter(cfg.Y2, cfg.Y1)
-        self._velocity_x1 = self._parse_joint_parameter(cfg.X1, 1e9)
-        self._velocity_x2 = self._parse_joint_parameter(cfg.X2, 1e9)
-        self._friction_static = self._parse_joint_parameter(cfg.Fs, 0.0)
-        self._friction_dynamic = self._parse_joint_parameter(cfg.Fd, 0.0)
-        self._activation_vel = self._parse_joint_parameter(cfg.Va, 0.01)
+        self._effort_y1 = resolve(cfg.Y1, 1e9)
+        self._effort_y2 = resolve(cfg.Y2, cfg.Y1)
+        self._velocity_x1 = resolve(cfg.X1, 1e9)
+        self._velocity_x2 = resolve(cfg.X2, 1e9)
+        self._friction_static = resolve(cfg.Fs, 0.0)
+        self._friction_dynamic = resolve(cfg.Fd, 0.0)
+        self._activation_vel = resolve(cfg.Va, 0.01)
 
     def compute(
         self, control_action: ArticulationActions, joint_pos: torch.Tensor, joint_vel: torch.Tensor
@@ -72,7 +81,7 @@ class UnitreeActuator(DelayedPDActuator):
 
         return control_action
 
-    def _clip_effort(self, effort: torch.Tensor) -> torch.Tensor:
+    def _clip_effort(self, effort: torch.Tensor, joint_vel: torch.Tensor | None = None) -> torch.Tensor:
         # check if the effort is the same direction as the joint velocity
         same_direction = (self._joint_vel * effort) > 0
         max_effort = torch.where(same_direction, self._effort_y1, self._effort_y2)

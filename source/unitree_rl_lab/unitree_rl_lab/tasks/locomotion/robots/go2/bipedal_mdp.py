@@ -16,8 +16,9 @@ quadruped default, and an L2 penalty on the body-frame gravity xy-components.
 from __future__ import annotations
 
 import torch
-import warp as wp
 from typing import TYPE_CHECKING
+
+import warp as wp
 
 from isaaclab.assets import Articulation, RigidObject
 from isaaclab.managers import SceneEntityCfg
@@ -28,15 +29,13 @@ if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
 
 
-# IsaacLab 3.0: ``asset.data.*`` properties return Warp arrays and do not
-# transparently interop with torch operators. Every torch-side use of an
-# ``asset.data.*`` property must be wrapped in ``wp.to_torch(...)``. Alias
-# kept short for readability.
-_tt = wp.to_torch
+def _tt(data) -> torch.Tensor:
+    """Use the cached Isaac Lab tensor view or convert a legacy Warp array."""
+    return data.torch if hasattr(data, "torch") else wp.to_torch(data)
 
 
 def orientation_align(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     desired_gravity: list[float],
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
@@ -104,7 +103,7 @@ def bipedal_yaw_quat(quat: torch.Tensor) -> torch.Tensor:
 
 
 def track_lin_vel_xy_bipedal_frame_exp(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     std: float,
     command_name: str,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
@@ -135,16 +134,14 @@ def track_lin_vel_xy_bipedal_frame_exp(
         _tt(asset.data.root_lin_vel_w)[:, :3],
     )
     lin_vel_error = torch.sum(
-        torch.square(
-            env.command_manager.get_command(command_name)[:, :2] - vel_yaw[:, :2]
-        ),
+        torch.square(env.command_manager.get_command(command_name)[:, :2] - vel_yaw[:, :2]),
         dim=1,
     )
     return torch.exp(-lin_vel_error / std**2)
 
 
 def orientation_xy_sq(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
     """L2 penalty on the body-frame gravity xy-components.
@@ -167,7 +164,7 @@ def orientation_xy_sq(
 
 
 def base_height_l2(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     target_height: float,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
@@ -182,7 +179,7 @@ def base_height_l2(
 
 
 def lin_vel_z_world_l2(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
     """Quadratic penalty on vertical (world-Z) linear velocity.
@@ -199,7 +196,7 @@ def lin_vel_z_world_l2(
 
 
 def ang_vel_xy_world_l2(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
     """Quadratic penalty on roll / pitch rates in world frame.
@@ -217,7 +214,7 @@ def ang_vel_xy_world_l2(
 
 
 def _foot_point_kinematics(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     asset_cfg: SceneEntityCfg,
     kinematics_sensor_names: list[str] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
@@ -248,7 +245,7 @@ def _foot_point_kinematics(
 
 
 def feet_clearance_reward(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     asset_cfg: SceneEntityCfg,
     target_height: float,
     std: float,
@@ -277,13 +274,9 @@ def feet_clearance_reward(
     Ported from ``spot/mdp/rewards.py::foot_clearance_reward`` with the
     addition of a command gate. Use with a small positive weight.
     """
-    foot_pos_w, foot_lin_vel_w = _foot_point_kinematics(
-        env, asset_cfg, kinematics_sensor_names
-    )
+    foot_pos_w, foot_lin_vel_w = _foot_point_kinematics(env, asset_cfg, kinematics_sensor_names)
     foot_z_target_error = torch.square(foot_pos_w[:, :, 2] - target_height)
-    foot_velocity_tanh = torch.tanh(
-        tanh_mult * torch.linalg.norm(foot_lin_vel_w[:, :, :2], dim=2)
-    )
+    foot_velocity_tanh = torch.tanh(tanh_mult * torch.linalg.norm(foot_lin_vel_w[:, :, :2], dim=2))
     weighted = foot_z_target_error * foot_velocity_tanh
     reward = torch.exp(-torch.sum(weighted, dim=1) / std)
     command = env.command_manager.get_command(command_name)[:, :2]
@@ -292,7 +285,7 @@ def feet_clearance_reward(
 
 
 def feet_slide_reward(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     sensor_cfg: SceneEntityCfg,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
     kinematics_sensor_names: list[str] | None = None,
@@ -300,19 +293,14 @@ def feet_slide_reward(
     """Original foot-slide penalty using collapse-safe foot-origin velocity."""
     contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
     contacts = (
-        _tt(contact_sensor.data.net_forces_w_history)[:, :, sensor_cfg.body_ids, :]
-        .norm(dim=-1)
-        .max(dim=1)[0]
-        > 1.0
+        _tt(contact_sensor.data.net_forces_w_history)[:, :, sensor_cfg.body_ids, :].norm(dim=-1).max(dim=1)[0] > 1.0
     )
-    _, foot_lin_vel_w = _foot_point_kinematics(
-        env, asset_cfg, kinematics_sensor_names
-    )
+    _, foot_lin_vel_w = _foot_point_kinematics(env, asset_cfg, kinematics_sensor_names)
     return torch.sum(foot_lin_vel_w[:, :, :2].norm(dim=-1) * contacts, dim=1)
 
 
 def rear_feet_airborne_at_standstill(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     sensor_cfg: SceneEntityCfg,
     command_name: str,
     min_command_magnitude: float = 0.1,
@@ -336,7 +324,7 @@ def rear_feet_airborne_at_standstill(
 
 
 def feet_both_airborne(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     sensor_cfg: SceneEntityCfg,
     command_name: str,
     min_command_magnitude: float = 0.1,
@@ -366,7 +354,7 @@ def feet_both_airborne(
 
 
 def bad_bipedal_orientation(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     desired_gravity: list[float],
     max_angle_to_target: float,
     falling_vel_threshold: float = 0.0,
@@ -423,7 +411,7 @@ def bad_bipedal_orientation(
 
 
 def joint_deviation_from_default_l1(
-    env: "ManagerBasedRLEnv",
+    env: ManagerBasedRLEnv,
     joint_patterns: list[str],
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
@@ -446,7 +434,7 @@ def joint_deviation_from_default_l1(
     ids = cache_dict.get(cache_key)
     if ids is None:
         joint_ids, _ = asset.find_joints(list(joint_patterns))
-        ids = torch.tensor(sorted(set(int(j) for j in joint_ids)), dtype=torch.long, device=env.device)
+        ids = torch.tensor(sorted({int(j) for j in joint_ids}), dtype=torch.long, device=env.device)
         cache_dict[cache_key] = ids
     if ids.numel() == 0:
         return torch.zeros(env.num_envs, device=env.device)

@@ -8,8 +8,12 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.flat_env_cfg:UnitreeGo2FlatEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "env_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.flat_env_cfg:UnitreeGo2FlatEnvCfg"
+        ),
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -19,7 +23,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockSelfCollisionEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -29,7 +35,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockMechanicalGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -41,7 +49,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockDynamicsGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -51,7 +61,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockLearningSignalGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -63,7 +75,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockObservationsGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -73,7 +87,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockRewardDoneGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -85,7 +101,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockCoreRewardsGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -95,7 +113,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockJointFeetRewardsGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -106,7 +126,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockJointPenaltiesRewardsGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -116,7 +138,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockFootContactRewardsGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -140,7 +164,9 @@ for _suffix, _cfg_class in (
         disable_env_checker=True,
         kwargs={
             "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:{_cfg_class}",
-            "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+            "rsl_rl_cfg_entry_point": (
+                "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+            ),
         },
     )
 
@@ -156,7 +182,9 @@ for _suffix, _cfg_class in (
         disable_env_checker=True,
         kwargs={
             "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:{_cfg_class}",
-            "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+            "rsl_rl_cfg_entry_point": (
+                "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+            ),
         },
     )
 
@@ -167,7 +195,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockRewardsGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -177,7 +207,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.stock_dvi_ablations:UnitreeGo2FlatStockTerminationsGroupEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -189,7 +221,9 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.velocity_env_cfg:RobotEnvCfg",
-        "rsl_rl_cfg_entry_point": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "rsl_rl_cfg_entry_point": (
+            "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+        ),
     },
 )
 
@@ -393,3 +427,14 @@ gym.register(
     },
 )
 
+
+gym.register(
+    id="Unitree-Go2-Bipedal-Walk-Rough-SCC",
+    entry_point=f"{__name__}.bipedal_scc_env:BipedalSCCEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.bipedal_scc_env_cfg:BipedalRoughSCCEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{__name__}.bipedal_scc_env_cfg:BipedalSCCRunnerCfg",
+        "default_agent": "rsl_rl",
+    },
+)
