@@ -17,26 +17,38 @@ also receives a height scan. The bipedal actor retains the Run 1 history.
 
 ## Rebuild the dependency checkouts
 
-Run from the Unitree RL Lab root with uv and a CUDA GPU. Use fresh
-sibling directories. For existing matching checkouts, set `ISAACLAB_ROOT` and
-`NEWTON_ROOT` to their absolute paths and skip the clone and install steps.
+Use uv, a CUDA GPU and an SSH key with read access to both forks. To start
+from a new directory, clone the policy branch with LFS downloads disabled.
+The three SCC actors and their controller settings are ordinary Git files.
 
-Training used Isaac Lab 3.1.0 and Newton 1.10.0.dev0. The Newton checkout
-combined the Run 1 base with just the solver registry and RFT package from
-the `milad/rft-mpm` branch of the Newton fork. The six file hashes below
-verify that combination. The uneven-floor integration lives in this repository.
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone --branch solver_scc --single-branch \
+    git@github.com:Milad-Rakhsha/unitree_rl_lab.git unitree_rl_lab-scc
+cd unitree_rl_lab-scc
+```
+
+Run the remaining commands from the Unitree RL Lab root. Use fresh sibling
+directories. If you already have the exact revisions below and a matching
+environment, set the two absolute paths and skip the installation steps.
+
+| Dependency | Revision | Purpose |
+| --- | --- | --- |
+| Isaac Lab 3.1.0 | [2753351239](https://github.com/isaac-sim/IsaacLab/commit/2753351239eee0e7b0d514a2dd029f9c227d9740) | Unmodified upstream training environment |
+| Newton 1.10.0.dev0 with RFT | [ee47476863](https://github.com/Milad-Rakhsha/newton/commit/ee4747686371e3a3b654902d139b73d25e70e725) | Kamino SCC and the granular solver in one checkout |
+
+The Newton branch includes all six RFT files used by both mixed runs. The
+[uneven-floor integration](../../source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/robots/go2/scc_mixed/layer.py)
+stays in Unitree RL Lab. Keep the [Run 1 Newton checkout](README.md#reproduce-scc-run-1)
+separate if you also want to run the original rough-only regression tests.
 
 ```bash
 export ISAACLAB_ROOT="$PWD/../IsaacLab"
-export NEWTON_ROOT="$PWD/../newton-rft"
+export NEWTON_ROOT="$PWD/../newton-sand"
 git clone https://github.com/isaac-sim/IsaacLab.git "$ISAACLAB_ROOT"
 git -C "$ISAACLAB_ROOT" switch --detach 2753351239eee0e7b0d514a2dd029f9c227d9740
-git clone https://github.com/newton-physics/newton.git "$NEWTON_ROOT"
-git -C "$NEWTON_ROOT" switch --detach b7be442aebaeef7ee66fe9659f9bf0ec06de27b2
-rft=e1151d8c7219b3e8f375c377319ad91cdcd6cd5b
-git -C "$NEWTON_ROOT" fetch --no-tags https://github.com/Milad-Rakhsha/newton.git "$rft"
-git -C "$NEWTON_ROOT" restore --source="$rft" --worktree -- \
-    newton/_src/solvers/__init__.py newton/_src/solvers/rft
+git clone --branch milad/go2-biped-scc-sand --single-branch \
+    git@github.com:Milad-Rakhsha/newton.git "$NEWTON_ROOT"
+git -C "$NEWTON_ROOT" switch --detach ee4747686371e3a3b654902d139b73d25e70e725
 
 (cd "$ISAACLAB_ROOT" && uv sync --python 3.12.15 --frozen --no-install-package newton)
 uv pip install --python "$ISAACLAB_ROOT/.venv/bin/python" --no-deps -e "$NEWTON_ROOT"
@@ -56,6 +68,7 @@ for best in "$quad" "$biped"; do (cd "$best" && sha256sum --check SHA256SUMS); d
 manifest="$PWD/$quad/params/newton-rft.sha256"
 (cd "$NEWTON_ROOT" && sha256sum --check "$manifest")
 uv pip freeze --python "$ISAACLAB_ROOT/.venv/bin/python" | grep -v '^-e ' | diff -u "$quad/params/packages.txt" -
+(cd "$NEWTON_ROOT" && uv run --no-project --python "$ISAACLAB_ROOT/.venv/bin/python" python -m unittest newton.tests.rft.test_rft)
 scripts/go2/train_scc.sh --test-mixed -v
 
 scripts/go2/train_scc.sh --task Unitree-Go2-Velocity-SCC-Mixed \
@@ -64,9 +77,10 @@ scripts/go2/train_scc.sh --task Unitree-Go2-Bipedal-Walk-SCC-Mixed \
     --evaluate --checkpoint "$biped/exported/policy.onnx" --num_envs 64 --seed 42 env.schedule.initial_stage=4
 ```
 
-The tests compare ONNX actions to recorded PyTorch outputs, check the dependency
-versions and promotion gates, and run three PPO updates per gait in temporary
-directories. They compare the ordered environment, PPO and controller settings
+Newton tests exercise the granular force law, finite layers and per-world
+materials on available devices. The Unitree tests compare ONNX actions to
+recorded PyTorch outputs, check dependency versions and promotion gates,
+and run three PPO updates per gait in temporary directories. They compare the ordered environment, PPO and controller settings
 and the selected collision surfaces to each archive. For an archive-only check,
 run `scripts/go2/train_scc.sh --test-mixed -v TestArchives`.
 
@@ -124,9 +138,16 @@ The RFT free surface stays horizontal. The force integration uses the same
 triangulation as the rigid floor and excludes material below each triangle.
 This model omits grain transport and persistent footprints.
 
-The original experiments used additional files on top of Unitree RL Lab
-`679bcbcbf837d40b0af31ad6647c8a715f7f3ee6`. The training code is now in
-[the mixed task package](../../source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/robots/go2/scc_mixed).
-The archived YAML uses the package import paths, portable sequences and a
-null log directory. `params/run.json` records the original file hashes.
-`SHA256SUMS` covers the packaged files, including both ONNX actors.
+## Training provenance
+
+The original runs used Newton `b7be442ae` with the RFT package and solver
+registry from `e1151d8c7`. The pinned Newton commit preserves those files
+byte for byte. Its optional static-contact support is separate from the
+explicit `apply_forces` path used by both Go2 policies.
+
+Each archive records the dependency pins in `params/revisions.txt`.
+Entries beginning with `training_` identify historical sources for audit.
+For reproduction, use the [mixed task package](../../source/unitree_rl_lab/unitree_rl_lab/tasks/locomotion/robots/go2/scc_mixed)
+on this branch. The archived YAML uses package import paths, portable
+sequences and a null log directory. `params/run.json` records the original
+file hashes. `SHA256SUMS` covers each packaged archive and its ONNX actor.

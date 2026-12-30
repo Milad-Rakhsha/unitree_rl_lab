@@ -94,6 +94,11 @@ class TestArchives(unittest.TestCase):
 class TestEnvironment(unittest.TestCase):
     def test_dependencies(self):
         params = archive(POLICIES[0][0]) / "params"
+        for experiment, _, _ in POLICIES[1:]:
+            for name in ("revisions.txt", "newton-rft.sha256"):
+                self.assertEqual(
+                    (archive(experiment) / "params" / name).read_bytes(), (params / name).read_bytes(), name
+                )
         revisions = dict(line.split() for line in (params / "revisions.txt").read_text().splitlines())
         for package in ("newton", "isaaclab"):
             root = Path(importlib.util.find_spec(package).origin).resolve().parent
