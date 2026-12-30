@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-12-29T07:57:36.044414+00:00",
+  "library": "rsl_rl",
+  "metadata": {
+    "agent": "rsl_rl_cfg_entry_point"
+  },
+  "task": "Unitree-Go2-Bipedal-Walk-SCC-Mixed",
+  "version": 1,
+  "source_run": "2026-12-29_07-57-36_biped_mixed_schur4x10_seed42",
+  "source_checkpoint": "model_19999.pt",
+  "checkpoint_sha256": "8f73ffbf52333c43b346c538a3c02ecd2381f05e6ec559af64a764e7de0a760e",
+  "solver": "Newton Kamino SCC",
+  "schur": true,
+  "bilateral": "LLTBRCM",
+  "unilateral": "PGS 4 × 10",
+  "seed": 42,
+  "environments": 4096,
+  "updates": 20000,
+  "observation_size": 135,
+  "critic_size": 60,
+  "action_size": 12,
+  "source_sha256": {
+    "params/agent.yaml": "7eab18197f670bdcdf6ba73813025984e467cd0ed3b67bb9766aa3594dfa2cdb",
+    "params/env.yaml": "2029fd47b9529ecdfd331d88beb2e2ac9ffbefea1f14a45a70e7874c9271a1ca",
+    "params/deploy.yaml": "b159a2eec98eac5a5ddd2de39855d9f5b8eff399cd5ce5717e39493f380464be",
+    "params/surfaces.json": "cf7194a40e6675049aae2181e9913ba2e7f2bae694938c36b042ad03832795b1",
+    "curriculum.csv": "941cd2f49f024d798f3f755a3eb701b99ae1c69bc46df5c336c1f4084d017556",
+    "exported/policy.onnx": "fb706fd35b3101a0c3c4d9e494fc8ff6379c58a9461f6c0e9246166f27e91b33",
+    "exported/policy.pt": "37be578a8b28a73660f84836b9cf5c9a8eb0dd6ef7e7aaba018e2972f700b6e0"
+  }
+}

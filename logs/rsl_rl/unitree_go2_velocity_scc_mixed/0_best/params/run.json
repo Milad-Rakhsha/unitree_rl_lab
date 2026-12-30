@@ -1,0 +1,31 @@
+{
+  "created_at": "2026-12-28T20:07:40.733474+00:00",
+  "library": "rsl_rl",
+  "metadata": {
+    "agent": "rsl_rl_cfg_entry_point"
+  },
+  "task": "Unitree-Go2-Velocity-SCC-Mixed",
+  "version": 1,
+  "source_run": "2026-12-28_20-07-40_quad_mixed_schur4x10_seed42",
+  "source_checkpoint": "model_19999.pt",
+  "checkpoint_sha256": "cb397d5f060c930c6a9180c707ae5c71efb22319d3546e873d53480d422a594e",
+  "solver": "Newton Kamino SCC",
+  "schur": true,
+  "bilateral": "LLTBRCM",
+  "unilateral": "PGS 4 × 10",
+  "seed": 42,
+  "environments": 4096,
+  "updates": 20000,
+  "observation_size": 45,
+  "critic_size": 247,
+  "action_size": 12,
+  "source_sha256": {
+    "params/agent.yaml": "2b8e39a66ce05f11a60ba8520f13ef0836e1821fb914805f5daa986d934ac07e",
+    "params/env.yaml": "ce688239a73fdbd29c33ce1906af24191d6a9393380dcc9e2b04ec10a5593fc2",
+    "params/deploy.yaml": "da3d23fb361363e86ba5189a5c698a4f029ff7e585ba6391c5347430587ca9bb",
+    "params/surfaces.json": "cf7194a40e6675049aae2181e9913ba2e7f2bae694938c36b042ad03832795b1",
+    "curriculum.csv": "8e465031b87ef153346e030ac1a9b1701553f1b34d8b16cd046c2732da20676a",
+    "exported/policy.onnx": "5902bdb06692c1f0680228c72806dfb79aa58e25f5bfa309b034e7a1515187fe",
+    "exported/policy.pt": "c8a1fb392e05fefee6b33ced493bfc70cf9208c1f1de67ae21b7c7131a2b0d8e"
+  }
+}

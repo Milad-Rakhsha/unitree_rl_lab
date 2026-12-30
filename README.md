@@ -7,6 +7,7 @@
 
 
 For Go2 bipedal walking, see [reproducing SCC Run 1](scripts/go2/README.md#reproduce-scc-run-1) for the pinned dependencies, trained policy and GPU tests.
+For Go2 quadruped and bipedal walking on rigid terrain and sand, see [mixed SCC training and checkpoints](scripts/go2/SCC_MIXED.md).
 
 ## Overview
 

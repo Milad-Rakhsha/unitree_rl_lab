@@ -438,3 +438,20 @@ gym.register(
         "default_agent": "rsl_rl",
     },
 )
+
+# Resolve the optional RFT dependency only when selecting a mixed task.
+for task, module, env in (
+    ("Unitree-Go2-Velocity-SCC-Mixed", "quadruped", "MixedQuadruped"),
+    ("Unitree-Go2-Bipedal-Walk-SCC-Mixed", "bipedal", "MixedBiped"),
+):
+    path = f"{__name__}.scc_mixed.{module}"
+    gym.register(
+        id=task,
+        entry_point=f"{path}:{env}",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{path}:MixedCfg",
+            "rsl_rl_cfg_entry_point": f"{path}:MixedRunnerCfg",
+            "default_agent": "rsl_rl",
+        },
+    )

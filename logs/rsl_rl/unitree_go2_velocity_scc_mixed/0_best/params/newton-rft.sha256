@@ -1,0 +1,6 @@
+69a0f95e5d32113c97f90c3aa4f6c3645c20bff324fc890a642b724a5282f99d  newton/_src/solvers/__init__.py
+fbcb3214f6004a7b4da85223c9718bf89d45d8fab54d91a926d6e66537fe07a0  newton/_src/solvers/rft/__init__.py
+9dc728b6421276d9bdd573d7d50b225e9f7c413610f1f39a6bfa3cdcdd234085  newton/_src/solvers/rft/kernels.py
+39e0fed4a2946263103b4bda1d1c998ae7fb9e308cd015649526fa0e39dcac8f  newton/_src/solvers/rft/quadrature.py
+ffcced0ba020efd9099c29f983ed7f47882da7849a008414db51ef74fe743bdd  newton/_src/solvers/rft/solver_rft.py
+e3b9391e769acee27331aa9602f5f5104007ee655caeb53f1c620aae583c1863  newton/_src/solvers/rft/static_contact.py
